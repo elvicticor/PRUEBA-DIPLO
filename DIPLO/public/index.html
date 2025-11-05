@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catálogo Cursos Pentesting – JUNO9</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    /* toques mínimos por si tu styles.css no tiene estos */
+    .row{display:grid;gap:12px}
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill, minmax(260px,1fr))}
+    .card{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.08);padding:14px}
+    .muted{color:#6b7280;font-size:.9rem}
+    .button{display:inline-block;margin-right:8px;padding:8px 12px;border-radius:6px;background:#0d6efd;color:#fff;text-decoration:none}
+    .searchbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .searchbar input{padding:8px;border:1px solid #ccd;border-radius:6px;min-width:240px}
+    .badge{display:inline-block;padding:2px 8px;border:1px solid #e5e7eb;border-radius:999px;font-size:.8rem}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Catálogo: Cursos sobre Ciberataques</h1>
+    <nav>
+      <a href="/">Inicio</a> |
+      <a href="/register.html">Registro</a> |
+      <a href="/login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- === VIDEOS SIN BD (CLIENTE) === -->
+    <section id="videos-local">
+      <h2>Videos de YouTube (sin base de datos)</h2>
+
+      <div class="searchbar" aria-label="Buscar videos locales">
+        <input id="videoSearch" placeholder="Buscar video por título..." />
+        <span class="badge" id="videoCount">0 videos</span>
+      </div>
+
+      <div id="videoList" class="grid" style="margin-top:12px;">Cargando...</div>
+      <p class="muted">Estos videos se leen desde un listado local en el navegador (no se usan tablas ni API).</p>
+    </section>
+
+    <hr style="margin:28px 0;border:none;border-top:1px solid #e5e7eb" />
+
+  
+
+  <footer>
+    <small>Práctica controlada de pentesting — JUNO9</small>
+  </footer>
+
+  <script>
+    // ========= Helpers =========
+    function escapeHtml(str=''){
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+    }
+
+    // ========= 1) VIDEOS LOCALES (SIN BD) =========
+    // Edita libremente estos videos. No hay BD ni API para este bloque.
+    const VIDEOS_LOCAL = [
+      {
+        title: "Phishing: conceptos y ejemplos",
+        description: "Cómo identificar y evitar campañas de phishing.",
+        youtube_link: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+      },
+      {
+        title: "Introducción a SQL Injection",
+        description: "Comprende el vector y mira una demo básica.",
+        youtube_link: "https://www.youtube.com/watch?v=DW_fU_Oq3t0"
+      },
+      {
+        title: "XSS (Cross-Site Scripting) explicado",
+        description: "Reflected vs Stored XSS con ejemplos prácticos.",
+        youtube_link: "https://www.youtube.com/watch?v=lG2XpAgy0Ns"
+      },
+      {
+        title: "Recon y Footprinting",
+        description: "Técnicas iniciales para mapear un objetivo.",
+        youtube_link: "https://www.youtube.com/watch?v=EnWX2gtqkIM"
+      }
+    ];
+
+    const videoListEl  = document.getElementById('videoList');
+    const videoCountEl = document.getElementById('videoCount');
+    const videoSearchEl= document.getElementById('videoSearch');
+
+    function renderVideos(list){
+      if(!videoListEl) return;
+      if(!Array.isArray(list) || list.length === 0){
+        videoListEl.innerHTML = '<div class="muted">No se encontraron videos.</div>';
+        videoCountEl.textContent = '0 videos';
+        return;
+      }
+      const html = list.map(v => {
+        const title = escapeHtml(v.title || 'Sin título');
+        const desc  = escapeHtml(v.description || '');
+        const url   = escapeHtml(v.youtube_link || '#');
+        const link  = url.startsWith('http') ? `<a target="_blank" rel="noopener noreferrer" href="${url}">Ver en YouTube</a>` : 'Enlace no válido';
+        return `
+          <article class="card">
+            <h3>${title}</h3>
+            <p class="muted">${desc}</p>
+            <p>${link}</p>
+          </article>
+        `;
+      }).join('');
+      videoListEl.innerHTML = html;
+      videoCountEl.textContent = `${list.length} ${list.length===1?'video':'videos'}`;
+    }
+
+    function filterVideos(){
+      const q = (videoSearchEl?.value || '').toLowerCase().trim();
+      if(!q) { renderVideos(VIDEOS_LOCAL); return; }
+      const filtered = VIDEOS_LOCAL.filter(v => (v.title||'').toLowerCase().includes(q));
+      renderVideos(filtered);
+    }
+
+
+
+    // ========= 3) INIT =========
+    function init(){
+      renderVideos(VIDEOS_LOCAL); // pinta lista local
+      loadCourses();              // trae cursos de la BD
+      if (videoSearchEl) {
+        videoSearchEl.addEventListener('input', filterVideos);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

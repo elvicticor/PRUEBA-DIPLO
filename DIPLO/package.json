@@ -1,0 +1,18 @@
+{
+  "name":"pentest-courses-app",
+  "version":"1.0.0",
+  "main":"server_vulnerable.js",
+  "scripts":{
+    "start:vuln":"node server_vulnerable.js",
+    "start:secure":"node server_secure.js"
+  },
+  "dependencies":{
+    "express":"^4.18.2",
+    "mysql2":"^3.3.0",
+    "body-parser":"^1.20.2",
+    "bcrypt":"^5.1.1",
+    "helmet":"^7.0.0",
+    "express-rate-limit":"^6.7.0",
+    "xss":"^1.0.14"
+  }
+}

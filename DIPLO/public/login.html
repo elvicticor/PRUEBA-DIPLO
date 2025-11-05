@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login - Catálogo Cursos Pentesting</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .form-card{max-width:420px;margin:40px auto;padding:18px;background:#fff;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+    label{display:block;margin:10px 0 6px;font-weight:600}
+    input[type="text"], input[type="password"]{width:100%;padding:10px;border:1px solid #dfe6ef;border-radius:6px}
+    button{margin-top:12px;padding:10px 14px;border:none;border-radius:6px;background:#0d6efd;color:white;cursor:pointer}
+    .msg{margin-top:12px;padding:10px;border-radius:6px}
+    .msg.success{background:#e6ffed;color:#05400a}
+    .msg.error{background:#ffecec;color:#4a0000}
+    .hint{font-size:.9rem;color:#6b7280;margin-top:6px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Iniciar sesión</h1>
+    <nav><a href="/">Inicio</a> | <a href="/register.html">Registro</a></nav>
+  </header>
+
+  <main class="container">
+    <section class="form-card" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">Accede a tu cuenta</h2>
+
+      <form id="loginForm" autocomplete="off" novalidate>
+        <label for="username">Usuario</label>
+        <input id="username" name="username" type="text" required />
+
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" required />
+
+        <div class="hint">En entorno vulnerable, credenciales pueden ser almacenadas en texto plano (solo para laboratorio).</div>
+
+        <button type="submit">Entrar</button>
+      </form>
+
+      <div id="result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer><small>Práctica controlada de pentesting — JUNO9</small></footer>
+
+  <script>
+    function escapeHtml(s=''){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const resultEl = document.getElementById('result');
+      resultEl.innerHTML = '';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      if(!username || !password){ resultEl.innerHTML = '<div class="msg error">Completa usuario y contraseña.</div>'; return; }
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const text = await res.text().catch(()=>null);
+
+        if(res.ok){
+          resultEl.innerHTML = '<div class="msg success">Login correcto. Bienvenido: ' + escapeHtml(username) + '</div>';
+          // aquí podrías redirigir a zona privada: window.location.href = '/private.html';
+        } else {
+          resultEl.innerHTML = '<div class="msg error">Error: ' + escapeHtml(text || res.statusText) + '</div>';
+        }
+      } catch(err){
+        console.error(err);
+        resultEl.innerHTML = '<div class="msg error">Error de red al comunicarse con el servidor.</div>';
+      }
+    });
+  </script>
+</body>
+</html>
